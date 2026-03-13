@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мониторинг и отладка СУБД</title>
+    <style>
+        :root {
+            --client-a: #2b6cb0;
+            --client-b: #6b46c1;
+            --server: #2d3748;
+            --bg: #e2e8f0;
+            --danger: #e53e3e;
+            --success: #38a169;
+            --wait: #d69e2e;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+        
+        header { 
+            background-color: var(--server); color: white;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 10;
+        }
+        header h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+        header p { margin: 0; font-size: 0.9rem; color: #cbd5e0; }
+
+        .page-wrapper {
+            display: flex; flex: 1; padding: 15px; gap: 15px; height: calc(100vh - 60px); box-sizing: border-box;
+        }
+
+        .workspace {
+            flex: 1; display: flex; flex-direction: column; gap: 15px; min-width: 0;
+        }
+
+        /* 内容区域样式 */
+        #content-area {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .level img { 
+            max-width: 100%; 
+            height: auto; 
+        }
+        .level { 
+            background: white; 
+            padding: 20px; 
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 320px; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; transition: width 0.3s ease; position: relative;
+        }
+        .sidebar.collapsed { width: 40px; cursor: pointer; }
+        .sidebar-header {
+            padding: 15px; background: #4a5568; color: white; border-radius: 8px 8px 0 0;
+            display: flex; justify-content: space-between; align-items: center; font-weight: bold;
+        }
+        .sidebar.collapsed .sidebar-header { border-radius: 8px; padding: 15px 10px; justify-content: center;}
+        .sidebar-title { white-space: nowrap; }
+        .sidebar.collapsed .sidebar-title, .sidebar.collapsed .sidebar-content { display: none; }
+        
+        .toggle-btn { 
+            background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem; padding: 0;
+        }
+        .sidebar-content { padding: 15px; overflow-y: auto; flex: 1; font-size: 0.95rem; }
+
+        /* 按钮样式 */
+        button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 4px;
+            border: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background-color: #4a5568;
+            color: white;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #2d3748; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 Мониторинг и отладка СУБД</h1>
+    <p>Интерактивный туториал по средствам наблюдения за базами данных</p>
+</header>
+
+<div class="page-wrapper">
+    <!-- Основная рабочая зона -->
+    <div class="workspace">
+        <div id="content-area">
+            <!-- Уровень 1 -->
+            <div id="level1" class="level" style="display:block;">
+                <h2>Уровень 1: Мониторинг операционной системы</h2>
+                <p><strong>Описание:</strong> Инструменты этого уровня позволяют наблюдать за состоянием ресурсов сервера: CPU, память, диски, сеть.</p>
+                <h3>Ключевые инструменты</h3>
+                <ul>
+                    <li><code>top</code> — загрузка CPU и памяти</li>
+                    <li><code>iostat</code> — дисковый ввод-вывод</li>
+                    <li><code>vmstat</code> — сводная информация о системе</li>
+                </ul>
+                <h3>Пример</h3>
+                <img src="images/top.png" alt="Пример top" style="max-width:100%;">
+                <h3>Контроль знаний</h3>
+                <p>Вопрос: Какая команда показывает загрузку CPU?</p>
+                <button onclick="alert('Правильный ответ: top')">Показать ответ</button>
+            </div>
+            <!-- Уровень 2 -->
+            <div id="level2" class="level" style="display:none;">
+                <h2>Уровень 2: Внешние системы мониторинга</h2>
+                <p><strong>Описание:</strong> Системы сбора метрик со всей инфраструктуры.</p>
+                <h3>Ключевые инструменты</h3>
+                <ul>
+                    <li>Prometheus + Grafana — сбор и визуализация метрик</li>
+                    <li>Zabbix — мониторинг серверов</li>
+                </ul>
+                <h3>Пример</h3>
+                <img src="images/grafana.png" alt="Grafana dashboard" style="max-width:100%;">
+                <h3>Контроль знаний</h3>
+                <p>Вопрос: Какая система часто используется для визуализации метрик?</p>
+                <button onclick="alert('Правильный ответ: Grafana')">Показать ответ</button>
+            </div>
+            <!-- Уровень 3 -->
+            <div id="level3" class="level" style="display:none;">
+                <h2>Уровень 3: Встроенные средства СУБД</h2>
+                <p><strong>Описание:</strong> Системные представления и функции самой базы данных.</p>
+                <h3>Ключевые инструменты (PostgreSQL)</h3>
+                <ul>
+                    <li><code>pg_stat_activity</code> — текущие соединения</li>
+                    <li><code>pg_stat_user_tables</code> — статистика по таблицам</li>
+                    <li>Медленный лог запросов</li>
+                </ul>
+                <h3>Пример</h3>
+                <pre>SELECT * FROM pg_stat_activity;</pre>
+                <img src="images/pg_stat.png" alt="pg_stat_activity output" style="max-width:100%;">
+                <h3>Контроль знаний</h3>
+                <p>Вопрос: Как узнать текущие запросы в PostgreSQL?</p>
+                <button onclick="alert('Правильный ответ: pg_stat_activity')">Показать ответ</button>
+            </div>
+            <!-- Уровень 4 -->
+            <div id="level4" class="level" style="display:none;">
+                <h2>Уровень 4: Расширения и плагины</h2>
+                <p><strong>Описание:</strong> Дополнительные модули для углубленного мониторинга.</p>
+                <h3>Пример (PostgreSQL)</h3>
+                <ul>
+                    <li><code>pg_stat_statements</code> — статистика всех запросов</li>
+                    <li><code>auto_explain</code> — автоматическое логирование планов</li>
+                </ul>
+                <h3>Пример</h3>
+                <pre>CREATE EXTENSION pg_stat_statements;
+SELECT * FROM pg_stat_statements;</pre>
+                <img src="images/pg_stat_statements.png" alt="pg_stat_statements output" style="max-width:100%;">
+                <h3>Контроль знаний</h3>
+                <p>Вопрос: Какое расширение собирает статистику по всем запросам?</p>
+                <button onclick="alert('Правильный ответ: pg_stat_statements')">Показать ответ</button>
+            </div>
+            <!-- Уровень 5 -->
+            <div id="level5" class="level" style="display:none;">
+                <h2>Уровень 5: Внутренняя телеметрия</h2>
+                <p><strong>Описание:</strong> Низкоуровневые механизмы и планы выполнения.</p>
+                <h3>Ключевые инструменты</h3>
+                <ul>
+                    <li><code>EXPLAIN ANALYZE</code> — анализ плана запроса</li>
+                    <li><code>pg_locks</code> — информация о блокировках</li>
+                </ul>
+                <h3>Пример</h3>
+                <pre>EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users;</pre>
+                <img src="images/explain.png" alt="EXPLAIN output" style="max-width:100%;">
+                <h3>Контроль знаний</h3>
+                <p>Вопрос: Какая команда показывает план выполнения запроса?</p>
+                <button onclick="alert('Правильный ответ: EXPLAIN')">Показать ответ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Боковая панель с навигацией -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header" onclick="toggleSidebar()">
+            <span class="sidebar-title">📋 Уровни мониторинга</span>
+            <button class="toggle-btn" id="toggle-icon">❮</button>
+        </div>
+        <div class="sidebar-content">
+            <button onclick="showLevel(1)">Уровень 1: ОС</button>
+            <button onclick="showLevel(2)">Уровень 2: Внешние системы</button>
+            <button onclick="showLevel(3)">Уровень 3: Встроенные средства</button>
+            <button onclick="showLevel(4)">Уровень 4: Расширения</button>
+            <button onclick="showLevel(5)">Уровень 5: Внутренняя телеметрия</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Функция сворачивания/разворачивания боковой панели
+    function toggleSidebar() {
+        const sb = document.getElementById('sidebar');
+        const icon = document.getElementById('toggle-icon');
+        sb.classList.toggle('collapsed');
+        icon.innerText = sb.classList.contains('collapsed') ? '❯' : '❮';
+    }
+
+    // Функция переключения уровней
+    function showLevel(num) {
+        // Скрыть все уровни
+        document.querySelectorAll('.level').forEach(el => el.style.display = 'none');
+        // Показать выбранный
+        document.getElementById('level' + num).style.display = 'block';
+    }
+</script>
+</body>
+</html>
